@@ -101,9 +101,9 @@ export async function createCloudCollection({ name, email, partnerPokemon, abili
   return definition;
 }
 
-export async function updateCloudCollection(collectionId: string, partnerPokemon: string, ability: string, photo?: File) {
+export async function updateCloudCollection(collectionId: string, name: string, partnerPokemon: string, ability: string, photo?: File) {
   const photoUrl = await uploadTrainerPhoto(collectionId, photo);
-  const changes: Record<string, string> = { partner_pokemon: partnerPokemon, ability };
+  const changes: Record<string, string> = { name: name.trim(), partner_pokemon: partnerPokemon, ability };
   if (photoUrl) changes.photo = photoUrl;
   await rest(`collection_definitions?id=eq.${encodeURIComponent(collectionId)}`, { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(changes) });
 }

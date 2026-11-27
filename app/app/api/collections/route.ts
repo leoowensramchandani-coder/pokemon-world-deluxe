@@ -50,11 +50,11 @@ export async function DELETE(request: Request) {
 
 export async function PATCH(request: Request) {
   const form = await request.formData();
-  const trainer = String(form.get("trainer") ?? ""); const partnerPokemon = String(form.get("partnerPokemon") ?? ""); const ability = String(form.get("ability") ?? ""); const photoValue = form.get("photo"); const photo = photoValue instanceof File && photoValue.size ? photoValue : undefined;
-  if (!trainer || !partnerPokemon || !ability) return Response.json({ error: "Choose a Partner and Power." }, { status: 400 });
+  const trainer = String(form.get("trainer") ?? ""); const name = String(form.get("name") ?? ""); const partnerPokemon = String(form.get("partnerPokemon") ?? ""); const ability = String(form.get("ability") ?? ""); const photoValue = form.get("photo"); const photo = photoValue instanceof File && photoValue.size ? photoValue : undefined;
+  if (!trainer || !name.trim() || name.trim().length > 40 || !partnerPokemon || !ability) return Response.json({ error: "Choose a binder name, Partner, and Power." }, { status: 400 });
   if (!(await canEditCollection(request, trainer))) return Response.json({ error: "This admin cannot edit that collection." }, { status: 403 });
   if (photo && (!photo.type.startsWith("image/") || photo.size > 5_000_000)) return Response.json({ error: "Choose a JPG or PNG photo smaller than 5 MB." }, { status: 400 });
   if (!cloudConfigured) return Response.json({ error: "Profile changes require cloud mode." }, { status: 503 });
-  await updateCloudCollection(trainer, partnerPokemon, ability, photo);
+  await updateCloudCollection(trainer, name, partnerPokemon, ability, photo);
   return GET(request);
 }
